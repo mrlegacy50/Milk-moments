@@ -1,0 +1,42 @@
+name: Milk Moments OpenAI integration
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issues:
+    types: [opened, edited, reopened]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      question:
+        description: 'Repository question to answer'
+        required: false
+        type: string
+      issue_number:
+        description: 'Issue or pull request number to comment on (optional)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run OpenAI integration
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: gpt-4o-mini
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          QUESTION: ${{ inputs.question }}
+          MANUAL_ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: python3 scripts/milk_moments_ai.py
