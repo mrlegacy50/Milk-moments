@@ -116,5 +116,5 @@ def main():
         print(f"No handler configured for event: {event}", file=sys.stderr)
 
 
-if __main__ == "__main__":
+if __name__ == "__main__":
     main()
