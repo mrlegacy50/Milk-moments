@@ -66,6 +66,9 @@ def handle_issue(number):
             label = line.split(":", 1)[1].strip().lower()
             break
     if label in {"bug", "enhancement", "question", "documentation"}:
+        existing_labels = json.loads(gh("label", "list", "--json", "name"))
+        if not any(item["name"].lower() == label for item in existing_labels):
+            gh("label", "create", label)
         gh("issue", "edit", number, "--add-label", label)
 
 
